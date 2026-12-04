@@ -106,3 +106,12 @@ derived build.
 - Job `build-library` completed with conclusion `success`; the `Build ONIX MAE library` step also completed successfully.
 - This verifies compilation of the currently included standalone library sources only. It does **not** verify the full upstream `MaeEngine` orchestration, host adapters, Xray runtime, provider parity, or live VPN behavior.
 - The full upstream `MaeEngine.kt` remains in the host application's original package and imports app-owned services. It has not yet been ported into the standalone module because those dependencies must be extracted or connected through behavior-preserving adapters, not replaced with stubs.
+
+## Provider integration contract — 2026-12-04
+
+Added `onix-mae/.../route/MaeExternalRouteSources.kt` in commit `82114268030535d034b2aa27312e00bb0119c57b`.
+
+- Defines explicit host callbacks for the original optional route families: Worker exit, saved user configs, Cloudflare panel configs, FLUX, FENIX, Outline, Amnezia, Lantern, and URnetwork.
+- `MaeProviderOrder.compose` preserves the order used by upstream `MaeEngine.providers()`: Direct, Serverless, Fragment, WARP, Worker, saved configs, cloud configs, FLUX, FENIX, Outline, Amnezia, Lantern, URnetwork.
+- Missing host integrations return no route; no fake route or placeholder is created.
+- This is an integration boundary, not a claim that those host engines are already connected. Registration/adapters and full MaeEngine orchestration remain outstanding.
