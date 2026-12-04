@@ -37,6 +37,24 @@ The library must not own a particular Activity or Compose UI. The host app suppl
 6. **Persistence/assets** — move MAE state and its required data assets into the library, with explicit versioning and migration tests.
 7. **Public facade** — provide a small API and a minimal state model; do not expose internal route/provider types to ordinary app UI.
 
+## Expanded dependency inventory (verified against upstream source)
+
+The first source pass found that the MAE engine has a wider host-app surface than the initial high-level list. The extraction must account for all of the following, not only the VPN service and Xray injector:
+
+- **Tunnel lifecycle:** `MyVpnService` start/stop intents, connected-node and phase flows, reconnect behavior, MTU profile, local port, and SafeStart foreground-service launch.
+- **Xray runtime:** `VlessXrayInjector` for the probe core, `XrayHosts.MAE` process isolation, tunnel outbound statistics, Xray API socket, and the host's base config / JSON generator.
+- **Network and device:** `NetworkKey`, `GameNetwork`, Android connectivity capabilities, DNS race helpers, `ScreenState`, SIM/device signals, and local port selection.
+- **Account and secrets:** `CloudManager`, `CloudAccount`, `SecureStore`, Android Keystore encryption, Cloudflare account data.
+- **Cloudflare / egress:** `CfWorkers`, `EdgeGateway`, `MaeCloudConfigs`, `MaeEgressDeployer`, and related clean-IP/panel helpers (`ArenaPanels`, `ArenaCleanIp`, `CfFamily`, `CfEdgeHeal`, `GtCleanIp`).
+- **Additional route integrations found in current `MaeEngine.providers()`:** FLUX, FENIX, Outline, Amnezia-based Proton/Windscribe routes, Lantern, URnetwork, and EdgeGateway. These are real MAE route sources in the current code, not merely unrelated engines. Each needs an explicit adapter/capability decision; do not silently omit them from the extracted engine.
+- **User-owned configuration:** saved VLESS/Trojan nodes and Cloudflare panel links, including the host app's NodeManager and protected-node/group filtering.
+
+The route list in the extraction target therefore needs to be driven by the current source, not by the older abbreviated route list in earlier planning notes.
+
+## Build-toolchain note
+
+The upstream repository currently uses Gradle 8.13, AGP 8.13.2, Kotlin 2.1.0, compileSdk 36, and Java 17. The new module intentionally uses the conventional Android library plugin to match the existing Android application build; it is not a Kotlin Multiplatform module.
+
 ## Non-negotiable constraints
 
 - Keep the original `main` branch untouched; all work is performed on `onix-mae-work`.
@@ -68,7 +86,7 @@ The library must not own a particular Activity or Compose UI. The host app suppl
 - [x] Dedicated work branch created: `onix-mae-work`.
 - [x] Confirmed MAE is tightly coupled to the Xray data plane and `MyVpnService`.
 - [x] Confirmed GPLv3 and the upstream attribution term documented in README.
-- [ ] Complete dependency, asset, native-binary, and license inventory.
+- [ ] Complete dependency, asset, native-binary, and license inventory (expanded source-level dependency map added; binary provenance and remaining integrations still open).
 - [x] Add the initial `:onix-mae` Android library module, public facade, and host runtime boundary (scaffold only; not yet connected to the extracted engine).
 - [ ] Move the verified MAE implementation and required assets into `:onix-mae`.
 - [ ] Build, test, and verify in the host app.
