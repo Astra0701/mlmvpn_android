@@ -47,8 +47,7 @@ object Mae {
             while (isActive) {
                 mutableState.value = when {
                     MaeEngine.isConnected() -> ConnectionState.CONNECTED
-                    mutableState.value == ConnectionState.CONNECTING ||
-                        mutableState.value == ConnectionState.CONNECTED -> ConnectionState.DISCONNECTED
+                    mutableState.value == ConnectionState.CONNECTED -> ConnectionState.DISCONNECTED
                     else -> mutableState.value
                 }
                 delay(500)
