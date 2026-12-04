@@ -25,6 +25,7 @@ dependencyResolutionManagement {
 }
 
 include ':app'
+include ':onix-mae'
 
 // MLM CHAT (PLAN 13, T4/T23): the Telegram Android fork, opened from the "MLM CHAT" tile and run in
 // its own :chat process. GPL code from DrKLO/Telegram 13.0.3; every change in it is marked MLMCHAT:.
