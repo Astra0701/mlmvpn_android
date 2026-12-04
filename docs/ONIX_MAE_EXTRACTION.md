@@ -73,6 +73,22 @@ The upstream repository currently uses Gradle 8.13, AGP 8.13.2, Kotlin 2.1.0, co
 - Confirm the complete route-provider set and the native/runtime requirements of each provider.
 - Add a clean Android library build and tests before switching the existing MLM app to consume the extracted module.
 
+## Extracted source checkpoint (2026-12-04)
+
+The first upstream-derived implementation batch is now present under `onix-mae/src/main`, with package names relocated to `com.onix.mae.internal` and algorithm bodies otherwise preserved:
+
+- [x] Core models: `Diagnosis`, `Route`, and `Service`.
+- [x] Service registry parser and domain normalization.
+- [x] Related-host discovery logic.
+- [x] Route provider contracts and built-in Direct, Serverless, Fragment, and WARP route definitions.
+- [x] Probe observation model.
+- [x] Multi-axis classifier.
+- [x] Bundled `mae/services.json` registry data.
+
+These are extracted components, not yet a running engine. The remaining policy/discovery/store/compiler/prober/engine classes and their host adapters still need to be moved and wired. The route providers that depend on app-specific cores must remain explicitly unavailable until their corresponding adapters are implemented; they must not be silently represented as working.
+
+The initial CI run exposed a deprecated Android SDK package request (`tools`) in the workflow setup. The workflow was changed to use the runner's installed SDK and install only the required Android platform/build-tools. A successful build has not yet been confirmed.
+
 ## First implementation checkpoint
 
 - Added `:onix-mae` to `settings.gradle`.
@@ -88,5 +104,5 @@ The upstream repository currently uses Gradle 8.13, AGP 8.13.2, Kotlin 2.1.0, co
 - [x] Confirmed GPLv3 and the upstream attribution term documented in README.
 - [ ] Complete dependency, asset, native-binary, and license inventory (expanded source-level dependency map added; binary provenance and remaining integrations still open).
 - [x] Add the initial `:onix-mae` Android library module, public facade, and host runtime boundary (scaffold only; not yet connected to the extracted engine).
-- [ ] Move the verified MAE implementation and required assets into `:onix-mae`.
+- [ ] Move the remaining verified MAE implementation and required assets into `:onix-mae`.
 - [ ] Build, test, and verify in the host app.
