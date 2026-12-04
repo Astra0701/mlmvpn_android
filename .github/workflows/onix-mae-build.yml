@@ -3,15 +3,6 @@ name: ONIX MAE library build
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - onix-mae-core
-    paths:
-      - 'onix-mae/**'
-      - 'settings.gradle'
-      - 'build.gradle'
-      - 'gradle/**'
-      - '.github/workflows/onix-mae-build.yml'
 
 permissions:
   contents: read
