@@ -1,4 +1,5 @@
 name: ONIX MAE library build
+# CI uses JAVA_HOME; the repository must not pin a developer's local JDK path.
 
 on:
   workflow_dispatch:
