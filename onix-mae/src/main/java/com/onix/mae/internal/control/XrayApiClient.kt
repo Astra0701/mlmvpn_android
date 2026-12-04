@@ -18,8 +18,15 @@ import java.net.SocketAddress
 import java.util.concurrent.TimeUnit
 import javax.net.SocketFactory
 
-/** Upstream MAE's single-method live-routing gRPC client, relocated without algorithm changes. */
+/**
+ * SPIKE: live route switching through Xray's gRPC API, reached over a Unix socket in filesDir.
+ *
+ * Deliberately just one call, [overrideBalancerTarget]. If it fails on a real phone (socket not
+ * created, HTTP/2 over LocalSocket refused, method missing), MAE records that once and falls back
+ * to recompile + reconnect. Nothing else is built on this until it is proven.
+ */
 class XrayApiClient(private val socketPath: String) {
+
     sealed class Result {
         object Ok : Result()
         data class Failed(val stage: String, val detail: String) : Result()
@@ -29,7 +36,10 @@ class XrayApiClient(private val socketPath: String) {
         OkHttpClient.Builder()
             .protocols(listOf(Protocol.H2_PRIOR_KNOWLEDGE))
             .socketFactory(LocalSocketFactory(socketPath))
+            // The host name is a placeholder; the socket factory ignores the address.
             .dns(object : Dns { override fun lookup(hostname: String) = listOf(InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))) })
+            // One connection per call: reusing a pooled connection over the LocalSocket adapter
+            // failed on the phone (UnsupportedOperationException on the second call, 2026-09-29).
             .connectionPool(okhttp3.ConnectionPool(0, 1, TimeUnit.MILLISECONDS))
             .connectTimeout(2, TimeUnit.SECONDS)
             .readTimeout(3, TimeUnit.SECONDS)
@@ -61,6 +71,7 @@ class XrayApiClient(private val socketPath: String) {
     }
 }
 
+/** Hands OkHttp a [Socket] that is really an AF_UNIX filesystem socket. */
 private class LocalSocketFactory(private val path: String) : SocketFactory() {
     override fun createSocket(): Socket = LocalSocketAdapter(path)
     override fun createSocket(host: String?, port: Int): Socket = LocalSocketAdapter(path).also { it.connect(null) }
@@ -73,6 +84,7 @@ private class LocalSocketAdapter(private val path: String) : Socket() {
     private val local = LocalSocket()
     @Volatile private var connected = false
     @Volatile private var closed = false
+
     override fun connect(endpoint: SocketAddress?) = connect(endpoint, 0)
     override fun connect(endpoint: SocketAddress?, timeout: Int) {
         local.connect(LocalSocketAddress(path, LocalSocketAddress.Namespace.FILESYSTEM))
