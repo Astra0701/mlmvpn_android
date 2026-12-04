@@ -2,8 +2,6 @@ package com.onix.mae.internal.probe
 
 import android.content.Context
 import android.net.Network
-import com.mlmvpn.scanner.engines.game.DnsRaceTester
-import com.mlmvpn.scanner.engines.game.booster.session.GameNetwork
 import com.onix.mae.internal.model.FamilyPolicy
 import com.onix.mae.internal.model.ProbeSpec
 import com.onix.mae.internal.route.RouteKind
@@ -54,7 +52,7 @@ class NetProber(private val context: Context) : Prober {
         val doh = when {
             v6 -> dohResolve(host, 28)
             v4 -> dohResolve(host, 1)
-            else -> dohResolve(host, 1).ifEmpty { runCatching { DnsRaceTester.resolveViaDohByIp(host) }.getOrDefault(emptyList()) }
+            else -> dohResolve(host, 1).ifEmpty { runCatching { MaeDnsFallback.resolveViaDohByIp(host) }.getOrDefault(emptyList()) }
         }
         return DnsEvidence(system, doh).also { dnsCache[key] = it }
     }
@@ -220,7 +218,7 @@ class NetProber(private val context: Context) : Prober {
 
     /** True when an RFC 8484 DoH endpoint answers through [route] (null socks = direct). */
     fun dohWorks(url: String, route: ProbeRoute): Boolean = runCatching {
-        val q = DnsRaceTester.buildDnsQuery("example.com")
+        val q = MaeDnsFallback.buildDnsQuery("example.com")
         val b64 = android.util.Base64.encodeToString(q, android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP)
         val u = java.net.URL("$url?dns=$b64")
         val c = (if (route.socksPort != null) u.openConnection(Proxy(Proxy.Type.SOCKS, InetSocketAddress("127.0.0.1", route.socksPort)))
