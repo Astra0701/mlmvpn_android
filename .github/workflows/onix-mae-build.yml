@@ -41,6 +41,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
 
       - name: Build ONIX MAE library
-        run: ./gradlew :onix-mae:assembleDebug --stacktrace
+        run: gradle :onix-mae:assembleDebug --stacktrace
