@@ -73,6 +73,18 @@ The upstream repository currently uses Gradle 8.13, AGP 8.13.2, Kotlin 2.1.0, co
 - Confirm the complete route-provider set and the native/runtime requirements of each provider.
 - Add a clean Android library build and tests before switching the existing MLM app to consume the extracted module.
 
+## Scope lock: reproduce the original first three capabilities
+
+The current milestone is intentionally a faithful extraction, not an enhancement pass. The first three requested capabilities are being brought over with the upstream algorithms and thresholds intact:
+
+1. **Network diagnosis:** original staged DNS/TCP/TLS/HTTP probing, service signatures, route observations and classifier for filtering / geo refusal / transport failure.
+2. **Per-service route selection:** original requirements, candidate filtering, family-specific decisions, route scoring and hysteresis.
+3. **Route quality measurement:** original RTT sampling, throughput measurement, egress verification, route-health verdicts and per-network circuit-breaker behavior.
+
+Do not tune thresholds, scoring weights, probe budgets, hysteresis or backoff in this milestone. Keep the upstream behavior as the baseline; compare any future improvements in a separate change after parity tests pass.
+
+The extracted source batch now includes `Discovery`, `PolicyEngine`, `Prober`, `NetProber`, `LiveCanary`, `CircuitBreaker`, `DeviceSignals`, `MaeState` and `MaeStore`, in addition to the earlier model/classifier/registry files. Package relocation to `com.onix.mae.internal` is the intended mechanical change. Host-specific integrations still need adapter work before this is a complete executable engine.
+
 ## Extracted source checkpoint (2026-12-04)
 
 The first upstream-derived implementation batch is now present under `onix-mae/src/main`, with package names relocated to `com.onix.mae.internal` and algorithm bodies otherwise preserved:
