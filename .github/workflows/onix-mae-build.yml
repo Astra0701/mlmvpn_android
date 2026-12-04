@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - onix-mae-work
+      - onix-mae-core
     paths:
       - 'onix-mae/**'
       - 'settings.gradle'
@@ -44,4 +44,4 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build ONIX MAE library
-        run: java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --settings-file ci-settings.gradle :onix-mae:assembleDebug --stacktrace
+        run: java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --settings-file settings.gradle :onix-mae:assembleDebug --stacktrace
