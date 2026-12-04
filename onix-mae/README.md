@@ -15,6 +15,16 @@ The module now contains the first upstream-derived source batch:
 
 The source was relocated into `com.onix.mae.internal`; the original algorithms were preserved in this batch apart from package relocation. Remaining discovery, persistence, probing, compiler, Xray and tunnel lifecycle pieces still need extraction and adapter work.
 
+## Additional original MAE capabilities — extraction checkpoint (2026-12-04)
+
+The following source components are now present in the library:
+
+- Per-network learning state: `MaeState` / `MaeStore`, including network-keyed policies, metrics, proofs, repair progress, network last-seen timestamps, and schema-versioned persistence.
+- Automatic repair policy: the upstream `RepairLadder` and symptom/repair state model.
+- Live route-switch transport: upstream `GrpcWire` and `XrayApiClient`, plus `LiveRouteSwitcher` which preserves the upstream compatibility checks, one retry per changed balancer, and explicit reconnect-required outcome when live application is unsafe or a flush is requested.
+
+These are extracted components, not yet a complete end-to-end engine. The live switcher is not yet called by an extracted `MaeEngine`; the network store and repair ladder are not yet driven by the original discovery queue, incident workflow, or host VPN lifecycle. No claim is made that these three capabilities are fully operational until those integrations and parity tests are complete.
+
 ## Public API scaffold
 
 - `Mae.initialize(context, runtime)`
