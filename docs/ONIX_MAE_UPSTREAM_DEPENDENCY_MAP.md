@@ -99,3 +99,10 @@ README additionally requires visible attribution to the original `mlmvpn`
 creator and a link to https://github.com/mlmvpn in user-visible product
 locations. Distribute corresponding source under GPLv3 when distributing a
 derived build.
+
+## CI verification update — 2026-12-04
+
+- Isolated ONIX MAE library workflow run: `47284688889`.
+- Job `build-library` completed with conclusion `success`; the `Build ONIX MAE library` step also completed successfully.
+- This verifies compilation of the currently included standalone library sources only. It does **not** verify the full upstream `MaeEngine` orchestration, host adapters, Xray runtime, provider parity, or live VPN behavior.
+- The full upstream `MaeEngine.kt` remains in the host application's original package and imports app-owned services. It has not yet been ported into the standalone module because those dependencies must be extracted or connected through behavior-preserving adapters, not replaced with stubs.
