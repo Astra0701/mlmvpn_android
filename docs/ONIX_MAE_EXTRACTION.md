@@ -55,6 +55,13 @@ The library must not own a particular Activity or Compose UI. The host app suppl
 - Confirm the complete route-provider set and the native/runtime requirements of each provider.
 - Add a clean Android library build and tests before switching the existing MLM app to consume the extracted module.
 
+## First implementation checkpoint
+
+- Added `:onix-mae` to `settings.gradle`.
+- Added `Mae.initialize(context, runtime)`, `Mae.connect()`, `Mae.disconnect()`, and `Mae.connectionState`.
+- Added the `MaeRuntime` host boundary so the library facade does not directly own `MyVpnService` or Xray.
+- This is an API/module scaffold only. It does not yet start a VPN or execute MAE routing; the real adapter and engine extraction are the next implementation steps.
+
 ## Progress
 
 - [x] Fork access verified: `Astra0701/mlmvpn_android`.
@@ -62,6 +69,6 @@ The library must not own a particular Activity or Compose UI. The host app suppl
 - [x] Confirmed MAE is tightly coupled to the Xray data plane and `MyVpnService`.
 - [x] Confirmed GPLv3 and the upstream attribution term documented in README.
 - [ ] Complete dependency, asset, native-binary, and license inventory.
-- [ ] Define adapter interfaces and public facade.
-- [ ] Extract implementation into an Android library module.
+- [x] Add the initial `:onix-mae` Android library module, public facade, and host runtime boundary (scaffold only; not yet connected to the extracted engine).
+- [ ] Move the verified MAE implementation and required assets into `:onix-mae`.
 - [ ] Build, test, and verify in the host app.
