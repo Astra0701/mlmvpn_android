@@ -115,3 +115,16 @@ Added `onix-mae/.../route/MaeExternalRouteSources.kt` in commit `82114268030535d
 - `MaeProviderOrder.compose` preserves the order used by upstream `MaeEngine.providers()`: Direct, Serverless, Fragment, WARP, Worker, saved configs, cloud configs, FLUX, FENIX, Outline, Amnezia, Lantern, URnetwork.
 - Missing host integrations return no route; no fake route or placeholder is created.
 - This is an integration boundary, not a claim that those host engines are already connected. Registration/adapters and full MaeEngine orchestration remain outstanding.
+
+
+## Exact engine source preserved for porting — 2026-12-04
+
+The complete upstream `MaeEngine.kt` (106,302 UTF-8 bytes at the audited upstream revision) is now preserved verbatim at:
+
+`onix-mae/upstream-reference/MaeEngine.kt`
+
+This path is deliberately outside Gradle's `src/main` source set. It is a porting reference, not an executable engine and not a substitute for the host adapters. The production library still does not claim engine parity.
+
+The audited direct host touchpoints in that source include: `VlessXrayInjector` / `XrayHosts.MAE`; `MyVpnService` and `SafeStart`; `CloudManager` / `SecureStore`; `NetworkKey` / `GameNetwork`; `NodeManager`; `EdgeGateway`; `FluxRoute`, `FenixEngine`, `OutlineMae`, `AmzMae`, `LanternMae`, `UrnetworkMae`; `LanternSettings`; `VpnConfig` / `XrayJsonGenerator`; `LocalPort`; and `ScreenState`. Egress operations additionally require `MaeCloudConfigs`, `MaeEgressDeployer`, and `MaeWarp` with their real account, key-storage, Worker, and WARP dependencies.
+
+Next implementation work must port this source into the executable module while replacing only app-owned boundaries with behavior-preserving adapters. The public `Mae` facade must then initialize and control that engine, not merely delegate connect/disconnect to an arbitrary host callback. Do not remove this reference until parity tests pass.
