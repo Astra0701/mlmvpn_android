@@ -1,0 +1,21 @@
+// Compiles the pure-Kotlin MAE core straight from the app's sources (no copies).
+plugins { id 'org.jetbrains.kotlin.jvm' version '2.1.0' }
+repositories { mavenCentral() }
+dependencies {
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3'
+    implementation 'org.json:json:20231013'
+    testImplementation 'junit:junit:4.13.2'
+}
+sourceSets.main.kotlin {
+    srcDir '../../app/src/main/java'
+    include 'com/mlmvpn/scanner/engines/mae/classify/*.kt'
+    include 'com/mlmvpn/scanner/engines/mae/compile/*.kt'
+    include 'com/mlmvpn/scanner/engines/mae/model/*.kt'
+    include 'com/mlmvpn/scanner/engines/mae/policy/*.kt'
+    include 'com/mlmvpn/scanner/engines/mae/registry/*.kt'
+    include 'com/mlmvpn/scanner/engines/mae/route/*.kt'
+    include 'com/mlmvpn/scanner/engines/mae/probe/Observation.kt'
+    include 'com/mlmvpn/scanner/engines/mae/probe/Prober.kt'
+    include 'com/mlmvpn/scanner/engines/mae/store/MaeState.kt'
+    include 'com/mlmvpn/scanner/engines/mae/control/GrpcWire.kt'
+}
