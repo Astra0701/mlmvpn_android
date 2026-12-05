@@ -10,8 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { path: src }  # the root settings.gradle needs chat/, which is not published
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
-      - run: gradle -p ci/mae-core test --no-daemon
+      - run: gradle -p src/ci/mae-core test --no-daemon
