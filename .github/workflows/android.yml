@@ -1,0 +1,29 @@
+name: Android build
+on:
+  push:
+    branches: [mae-dev]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: src, lfs: true }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - name: Windscribe wsnet.aar (official repository, see docs/windscribe.md)
+        run: |
+          mkdir -p src/app/libs
+          curl -fsSL -o src/app/libs/wsnet.aar https://raw.githubusercontent.com/Windscribe/Android-App/2c585dd5979ba93655853d56d849ed8ad2c964cb/base/src/main/libs/wsnet.aar
+          sha256sum src/app/libs/wsnet.aar
+          grep -i 'SHA-256' src/docs/windscribe.md
+      - run: gradle -p src :app:assembleDebug -PmlmQuick --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mlmvpn-debug-apk
+          path: src/app/build/outputs/apk/debug/*.apk
